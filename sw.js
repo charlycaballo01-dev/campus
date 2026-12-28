@@ -7,7 +7,7 @@
 // Es lo que hace que el teléfono de cada alumno se olvide de la versión vieja que tenía guardada
 // y purgue esa caché en cuanto activa la nueva. Si dejás el mismo número, la caché vieja queda
 // pegada para siempre y algunos alumnos pueden seguir viendo contenido antiguo.
-const CACHE_NAME = 'mi-campus-virtual-v2';
+const CACHE_NAME = 'mi-campus-virtual-v3';
 
 const PRECACHE_URLS = [
   './index.html',
