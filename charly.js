@@ -1318,6 +1318,8 @@ function lugarDe(){
 
 /* En estas pantallas se achica solo, para no tapar lo que el alumno está haciendo */
 const SE_ACHICA = ['juego', 'video', 'pregunta', 'introduccion', 'sueno', 'meta'];
+/* Charly vive adentro del campus: en el ingreso, la contraseña y la administración no aparece nada de él */
+const SIN_CHARLY = ['', 'admin', 'ingreso', 'clave'];
 let lugarActual = '', candidato = '', candidatoDesde = 0, explicacionPendiente = 0;
 const claveDelLugar = () => lugarActual === 'juego' ? 'juego:' + juegoAbierto() : lugarActual;
 const textoDelLugar = () => lugarActual === 'juego' ? JUEGOS[juegoAbierto()] : (LUGARES[lugarActual] || {}).texto;
@@ -1328,7 +1330,7 @@ function vigilar(){
   const clave = nuevo === 'juego' ? 'juego:' + juegoAbierto() : nuevo;
   if (clave !== candidato){ candidato = clave; candidatoDesde = ahora; }
   /* espera a que la pantalla se asiente antes de reaccionar */
-  if (clave === claveDeAntes || ahora - candidatoDesde < 600) return;
+  if (clave === claveDeAntes || (ahora - candidatoDesde < 600 && !(activo && SIN_CHARLY.includes(nuevo)))) return;
   claveDeAntes = clave;
   cambiarLugar(nuevo);
 }
@@ -1368,7 +1370,7 @@ function cambiarLugar(nuevo){
   dejarDeBailar(); dejarDeAsomarse();
   partida = nuevaPartida();
   lugarActual = nuevo;
-  activo = nuevo !== 'admin' && nuevo !== '';
+  activo = !SIN_CHARLY.includes(nuevo);
   raiz.style.display = activo ? '' : 'none';
   if (recorrido) terminarRecorrido(true);
   alCerrar = null; cerrarGlobo();
