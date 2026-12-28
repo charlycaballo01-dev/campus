@@ -5870,13 +5870,13 @@ function startCollectionListeners(uid, isAdmin){
   }else{
     unsubStudents = onSnapshot(doc(db,'students',uid), snap=>{
       window.adminData.students = snap.exists() ? [{id:snap.id, ...snap.data()}] : [];
-      safeRenderAdmin(); safeRenderStudentDashboard(); updateUserChip();
+      safeRenderAdmin(); safeRenderStudentDashboard(); updateUserChip(); refrescarAcceso();
       safeAutoSyncGivenClasses();
     });
   }
   unsubPackages = onSnapshot(collection(db,'packages'), snap=>{
     window.adminData.packages = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    safeRenderAdmin(); safeRenderStudentDashboard();
+    safeRenderAdmin(); safeRenderStudentDashboard(); refrescarAcceso();
   });
   unsubSubjects = onSnapshot(collection(db,'subjects'), snap=>{
     window.adminData.subjects = snap.docs.map(d=>({id:d.id, ...d.data()}));
@@ -5980,6 +5980,18 @@ function safeCheckPaymentDueReminders(){ if(typeof window.checkPaymentDueReminde
 function safeCheckPaymentOverdueReminders(){ if(typeof window.checkPaymentOverdueReminders==='function') window.checkPaymentOverdueReminders(); }
 function safeRenderStudentDashboard(){ if(window.__currentUid && typeof window.renderStudentDashboard==='function') window.renderStudentDashboard(); }
 function safeRenderUnits(){ if(typeof renderUnits==='function') renderUnits(); }
+// El acceso a cada materia sale de la ficha del alumno y de su paquete. Si alguno llega después de que
+// se dibujó la biblioteca (pasa seguido en el teléfono), los libros quedaban apagados como "sin acceso"
+// hasta abrir uno. Acá se vuelven a dibujar, sólo cuando el acceso cambió de verdad.
+let firmaAcceso = '';
+function refrescarAcceso(){
+  const s = window.adminData.students.find(x=>x.id===window.__currentUid);
+  const f = JSON.stringify([s ? [s.status, s.package, s.startDate] : null, window.adminData.packages]);
+  if(f===firmaAcceso) return;
+  firmaAcceso = f;
+  safeRenderUnits();
+  if(typeof currentUnitId!=='undefined' && currentUnitId && document.getElementById('tab-unit')?.classList.contains('active')) renderUnitSubjectsGrid(currentUnitId);
+}
 function safeRenderProfileAttendance(){ if(typeof window.renderProfileAttendance==='function') window.renderProfileAttendance(); }
 function safeMaybeShowSleepCheckin(){ if(typeof window.maybeShowSleepCheckin==='function') window.maybeShowSleepCheckin(); }
 function safeMaybeShowGoalCard(){ if(typeof window.maybeShowGoalCard==='function') window.maybeShowGoalCard(); }
@@ -6985,6 +6997,8 @@ function animIds(s, u){
   /* ---------- datos reales ---------- */
   function studentAccess() {
     const st = (window.adminData && adminData.students || []).find(x => x.id === DEMO_STUDENT_ID);
+    // mientras los paquetes no llegaron no se sabe si tiene acceso: los libros se muestran encendidos
+    if (!adminData.packages.length) return () => true;
     return s => !st || (isStudentActive(st) && hasSubjectAccess(st, s.name));
   }
   function datosUnidades() {
